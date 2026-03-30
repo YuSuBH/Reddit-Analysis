@@ -1,4 +1,10 @@
-import type { BasicStats, PostRow, TrendPoint } from "@/types";
+import type {
+  BasicStats,
+  EngagementTrend,
+  PostRow,
+  PostSnapshot,
+  TrendPoint,
+} from "@/types";
 
 export function getBasicStats(posts: PostRow[]): BasicStats {
   if (posts.length === 0) {
@@ -85,4 +91,62 @@ export function getTrendPoints(posts: PostRow[]): TrendPoint[] {
         bucketStart,
       };
     });
+}
+
+export function getEngagementTrends(
+  snapshots: PostSnapshot[],
+  limit: number = 5,
+): EngagementTrend[] {
+  if (snapshots.length < 2) {
+    return [];
+  }
+
+  const snapshotsByPost = new Map<string, PostSnapshot[]>();
+
+  snapshots.forEach((snap) => {
+    const existing = snapshotsByPost.get(snap.post_id) ?? [];
+    existing.push(snap);
+    snapshotsByPost.set(snap.post_id, existing);
+  });
+
+  const trends: EngagementTrend[] = [];
+
+  snapshotsByPost.forEach((postSnapshots, postId) => {
+    if (postSnapshots.length < 2) {
+      return;
+    }
+
+    postSnapshots.sort(
+      (a, b) =>
+        new Date(a.captured_at).getTime() - new Date(b.captured_at).getTime(),
+    );
+
+    const oldest = postSnapshots[0];
+    const latest = postSnapshots[postSnapshots.length - 1];
+
+    const scoreChange = latest.score - oldest.score;
+    const commentsChange = latest.num_comments - oldest.num_comments;
+
+    const hoursAgo = Math.round(
+      (Date.now() - new Date(latest.captured_at).getTime()) / (1000 * 60 * 60),
+    );
+
+    trends.push({
+      post_id: postId,
+      title: latest.title,
+      scoreChange,
+      commentsChange,
+      hoursAgo,
+      latestScore: latest.score,
+      latestComments: latest.num_comments,
+    });
+  });
+
+  return trends
+    .sort(
+      (a, b) =>
+        Math.abs(b.scoreChange + b.commentsChange) -
+        Math.abs(a.scoreChange + a.commentsChange),
+    )
+    .slice(0, limit);
 }

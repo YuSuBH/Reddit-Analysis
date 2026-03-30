@@ -2,7 +2,12 @@ import {
   getSupabaseConfigError,
   getSupabaseServerClient,
 } from "@/lib/supabaseClient";
-import type { PostRow, RedditPost, SubredditDataResult } from "@/types";
+import type {
+  PostRow,
+  PostSnapshot,
+  RedditPost,
+  SubredditDataResult,
+} from "@/types";
 
 const REDDIT_BASE_URL = "https://www.reddit.com";
 const MAX_POSTS = 25;
@@ -102,6 +107,21 @@ function toPostRows(
   }));
 }
 
+function toPostSnapshots(
+  subreddit: string,
+  posts: RedditPost[],
+  capturedAtIso: string,
+) {
+  return posts.map((post) => ({
+    post_id: post.id,
+    subreddit,
+    title: post.title,
+    score: post.score,
+    num_comments: post.num_comments,
+    captured_at: capturedAtIso,
+  }));
+}
+
 export async function getSubredditData(
   subreddit: string,
 ): Promise<SubredditDataResult> {
@@ -158,6 +178,21 @@ export async function getSubredditData(
         ? `${warning} | Supabase upsert failed: ${upsertError.message}`
         : `Supabase upsert failed: ${upsertError.message}`;
     }
+
+    const snapshots = toPostSnapshots(
+      normalizedSubreddit,
+      freshPosts,
+      fetchedAtIso,
+    );
+    const { error: snapshotError } = await supabase
+      .from("post_snapshots")
+      .insert(snapshots);
+
+    if (snapshotError) {
+      warning = warning
+        ? `${warning} | Snapshot write failed: ${snapshotError.message}`
+        : `Snapshot write failed: ${snapshotError.message}`;
+    }
   }
 
   return {
@@ -166,4 +201,34 @@ export async function getSubredditData(
     source: "reddit",
     warning,
   };
+}
+
+export async function getEngagementTrendsData(
+  subreddit: string,
+  hoursLookback: number = 24,
+): Promise<PostSnapshot[]> {
+  const normalizedSubreddit = normalizeSubredditName(subreddit);
+  const supabase = getSupabaseServerClient();
+
+  if (!supabase) {
+    return [];
+  }
+
+  const thresholdIso = new Date(
+    Date.now() - hoursLookback * 60 * 60 * 1000,
+  ).toISOString();
+
+  const { data: snapshots, error } = await supabase
+    .from("post_snapshots")
+    .select("post_id,subreddit,title,score,num_comments,captured_at")
+    .eq("subreddit", normalizedSubreddit)
+    .gte("captured_at", thresholdIso)
+    .order("captured_at", { ascending: false });
+
+  if (error) {
+    console.warn("Engagement trends fetch failed:", error.message);
+    return [];
+  }
+
+  return snapshots ?? [];
 }

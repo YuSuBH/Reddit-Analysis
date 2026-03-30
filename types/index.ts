@@ -37,3 +37,22 @@ export type SubredditDataResult = {
   source: CacheSource;
   warning?: string;
 };
+
+export type PostSnapshot = {
+  post_id: string;
+  subreddit: string;
+  title: string;
+  score: number;
+  num_comments: number;
+  captured_at: string;
+};
+
+export type EngagementTrend = {
+  post_id: string;
+  title: string;
+  scoreChange: number;
+  commentsChange: number;
+  hoursAgo: number;
+  latestScore: number;
+  latestComments: number;
+};

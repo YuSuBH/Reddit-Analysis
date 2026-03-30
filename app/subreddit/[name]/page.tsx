@@ -1,10 +1,20 @@
 import Link from "next/link";
 
 import Charts from "@/components/Charts";
+import EngagementTrends from "@/components/EngagementTrends";
 import PostsTable from "@/components/PostsTable";
 import StatsCards from "@/components/StatsCards";
-import { getBasicStats, getTopPosts, getTrendPoints } from "@/lib/analytics";
-import { getSubredditData, SubredditDataError } from "@/lib/reddit";
+import {
+  getBasicStats,
+  getEngagementTrends,
+  getTrendPoints,
+} from "@/lib/analytics";
+import {
+  getEngagementTrendsData,
+  getSubredditData,
+  SubredditDataError,
+} from "@/lib/reddit";
+import type { EngagementTrend } from "@/types";
 
 type SubredditPageProps = {
   params: Promise<{ name: string }>;
@@ -83,8 +93,15 @@ export default async function SubredditPage({
   }
 
   const stats = getBasicStats(result.posts);
-  const topPosts = getTopPosts(result.posts, 5);
   const trendPoints = getTrendPoints(result.posts);
+
+  let trendingPosts: EngagementTrend[] = [];
+  try {
+    const snapshots = await getEngagementTrendsData(subredditName, 24);
+    trendingPosts = getEngagementTrends(snapshots, 5);
+  } catch (error) {
+    console.warn("Failed to load engagement trends:", error);
+  }
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
@@ -109,8 +126,9 @@ export default async function SubredditPage({
       </div>
 
       <StatsCards stats={stats} source={result.source} />
-      <PostsTable posts={topPosts} />
+      <PostsTable posts={result.posts} />
       <Charts points={trendPoints} />
+      <EngagementTrends trends={trendingPosts} />
     </div>
   );
 }
