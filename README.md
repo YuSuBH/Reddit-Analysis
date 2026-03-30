@@ -13,7 +13,9 @@ Next.js App Router project that fetches live subreddit data on demand, caches it
 ## Features
 
 - Search any subreddit from the home page.
+- Analyze any Reddit user from the home page.
 - Fetch top 25 hot posts from Reddit public JSON endpoint.
+- Fetch up to 200 recent user overview events from Reddit public JSON endpoint.
 - Cache posts in Supabase with 10 minute TTL logic.
 - Compute and display:
   - total posts
@@ -21,6 +23,10 @@ Next.js App Router project that fetches live subreddit data on demand, caches it
   - average comments
   - top 5 posts by score
   - trend line grouped by hour/day
+- Compute and display user insights:
+  - daily karma trends
+  - hourly activity patterns
+  - favorite subreddits by activity volume
 - Handle invalid subreddit names, missing subreddit, API failures, and empty results.
 
 ## Project Structure
@@ -30,11 +36,15 @@ app/
 	page.tsx
 	subreddit/[name]/page.tsx
 	subreddit/[name]/loading.tsx
+	user/[username]/page.tsx
+	user/[username]/loading.tsx
 components/
 	SubredditForm.tsx
+	UserForm.tsx
 	StatsCards.tsx
 	PostsTable.tsx
 	Charts.tsx
+	UserKarmaChart.tsx
 lib/
 	supabaseClient.ts
 	reddit.ts
@@ -99,6 +109,14 @@ Use the compare route to view two subreddits side-by-side:
 - `/compare/reactjs/nextjs`
 
 The page renders basic stats and trend charts for both subreddits in parallel.
+
+## User Analyzer
+
+Use the user route to inspect public user behavior:
+
+- `/user/spez`
+
+The page renders karma trends, activity patterns (UTC hour buckets), and favorite subreddits.
 
 ## Notes
 

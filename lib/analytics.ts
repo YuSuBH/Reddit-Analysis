@@ -1,9 +1,13 @@
 import type {
+  ActivityPatternPoint,
   BasicStats,
   EngagementTrend,
+  FavoriteSubreddit,
+  KarmaTrendPoint,
   PostRow,
   PostSnapshot,
   TrendPoint,
+  UserActivity,
 } from "@/types";
 
 export function getBasicStats(posts: PostRow[]): BasicStats {
@@ -148,5 +152,113 @@ export function getEngagementTrends(
         Math.abs(b.scoreChange + b.commentsChange) -
         Math.abs(a.scoreChange + a.commentsChange),
     )
+    .slice(0, limit);
+}
+
+export function getUserKarmaTrendPoints(
+  activities: UserActivity[],
+): KarmaTrendPoint[] {
+  if (activities.length === 0) {
+    return [];
+  }
+
+  const bucketScores = new Map<string, number>();
+
+  activities.forEach((activity) => {
+    const createdAt = new Date(activity.created_at);
+    if (Number.isNaN(createdAt.getTime())) {
+      return;
+    }
+
+    createdAt.setHours(0, 0, 0, 0);
+    const bucketStart = createdAt.toISOString();
+    bucketScores.set(
+      bucketStart,
+      (bucketScores.get(bucketStart) ?? 0) + activity.score,
+    );
+  });
+
+  return [...bucketScores.entries()]
+    .sort(([a], [b]) => new Date(a).getTime() - new Date(b).getTime())
+    .map(([bucketStart, karma]) => {
+      const date = new Date(bucketStart);
+
+      return {
+        label: date.toLocaleDateString(undefined, {
+          month: "short",
+          day: "numeric",
+        }),
+        karma,
+        bucketStart,
+      };
+    });
+}
+
+export function getUserActivityPatterns(
+  activities: UserActivity[],
+): ActivityPatternPoint[] {
+  if (activities.length === 0) {
+    return [];
+  }
+
+  const hourlyCounts = Array.from({ length: 24 }, () => 0);
+
+  activities.forEach((activity) => {
+    const createdAt = new Date(activity.created_at);
+    if (Number.isNaN(createdAt.getTime())) {
+      return;
+    }
+
+    hourlyCounts[createdAt.getUTCHours()] += 1;
+  });
+
+  return hourlyCounts.map((count, hour) => ({
+    label: `${String(hour).padStart(2, "0")}:00 UTC`,
+    count,
+  }));
+}
+
+export function getFavoriteSubreddits(
+  activities: UserActivity[],
+  limit: number = 8,
+): FavoriteSubreddit[] {
+  if (activities.length === 0) {
+    return [];
+  }
+
+  const bySubreddit = new Map<
+    string,
+    { activityCount: number; totalScore: number }
+  >();
+
+  activities.forEach((activity) => {
+    const subredditName = activity.subreddit.trim();
+    if (!subredditName) {
+      return;
+    }
+
+    const current = bySubreddit.get(subredditName) ?? {
+      activityCount: 0,
+      totalScore: 0,
+    };
+
+    current.activityCount += 1;
+    current.totalScore += activity.score;
+    bySubreddit.set(subredditName, current);
+  });
+
+  return [...bySubreddit.entries()]
+    .map(([name, values]) => ({
+      name,
+      activityCount: values.activityCount,
+      totalScore: values.totalScore,
+    }))
+    .sort((a, b) => {
+      if (b.activityCount === a.activityCount) {
+        return b.totalScore - a.totalScore;
+      }
+
+      return b.activityCount - a.activityCount;
+    })
     .slice(0, limit);
 }

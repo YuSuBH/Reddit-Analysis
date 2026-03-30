@@ -70,7 +70,9 @@ export default async function ComparePage({
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="motion-enter space-y-4 rounded-2xl border border-[#d9e0e8] bg-[#f7f9fb] p-4 sm:p-5">
-          <h2 className="font-display text-2xl font-bold text-[#1a1a1b]">r/{leftName}</h2>
+          <h2 className="font-display text-2xl font-bold text-[#1a1a1b]">
+            r/{leftName}
+          </h2>
           {leftError || !leftData ? (
             <div className="rounded-xl border border-[#ffb79f] bg-[#fff4ef] p-4 text-sm text-[#b42318]">
               {leftError ?? "Could not load subreddit."}
@@ -86,8 +88,13 @@ export default async function ComparePage({
           )}
         </section>
 
-        <section className="motion-enter space-y-4 rounded-2xl border border-[#d9e0e8] bg-[#f7f9fb] p-4 sm:p-5" style={{ animationDelay: "80ms" }}>
-          <h2 className="font-display text-2xl font-bold text-[#1a1a1b]">r/{rightName}</h2>
+        <section
+          className="motion-enter space-y-4 rounded-2xl border border-[#d9e0e8] bg-[#f7f9fb] p-4 sm:p-5"
+          style={{ animationDelay: "80ms" }}
+        >
+          <h2 className="font-display text-2xl font-bold text-[#1a1a1b]">
+            r/{rightName}
+          </h2>
           {rightError || !rightData ? (
             <div className="rounded-xl border border-[#ffb79f] bg-[#fff4ef] p-4 text-sm text-[#b42318]">
               {rightError ?? "Could not load subreddit."}

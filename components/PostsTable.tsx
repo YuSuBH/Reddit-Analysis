@@ -117,7 +117,10 @@ export default function PostsTable({ posts }: Readonly<PostsTableProps>) {
         </div>
       </div>
 
-      <div className="panel motion-enter overflow-x-auto rounded-2xl" style={{ animationDelay: "70ms" }}>
+      <div
+        className="panel motion-enter overflow-x-auto rounded-2xl"
+        style={{ animationDelay: "70ms" }}
+      >
         <table className="min-w-full divide-y divide-[#e4e6eb] text-sm">
           <thead className="bg-[#f8f9fa] text-left text-xs uppercase tracking-[0.12em] text-[#6b6f74]">
             <tr>

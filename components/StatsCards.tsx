@@ -23,7 +23,9 @@ export default function StatsCards({
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-display text-lg font-semibold text-[#1a1a1b]">Basic Stats</h2>
+        <h2 className="font-display text-lg font-semibold text-[#1a1a1b]">
+          Basic Stats
+        </h2>
         <span className="rounded-full border border-[#b7dcf7] bg-[#eef7ff] px-3 py-1 text-xs font-semibold text-[#0079d3]">
           Source: {source === "cache" ? "Supabase cache" : "Reddit API"}
         </span>

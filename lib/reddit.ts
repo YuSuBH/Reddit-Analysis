@@ -7,6 +7,7 @@ import type {
   PostSnapshot,
   RedditPost,
   SubredditDataResult,
+  UserActivity,
 } from "@/types";
 
 const REDDIT_BASE_URL = "https://www.reddit.com";
@@ -26,8 +27,25 @@ export class SubredditDataError extends Error {
   }
 }
 
+export class UserDataError extends Error {
+  code: "invalid_username" | "not_found" | "reddit_failure";
+
+  constructor(
+    code: "invalid_username" | "not_found" | "reddit_failure",
+    message: string,
+  ) {
+    super(message);
+    this.name = "UserDataError";
+    this.code = code;
+  }
+}
+
 function normalizeSubredditName(value: string): string {
   return value.trim().replace(/^r\//i, "").toLowerCase();
+}
+
+function normalizeUsername(value: string): string {
+  return value.trim().replace(/^u\//i, "");
 }
 
 function validateSubredditName(subreddit: string): void {
@@ -36,6 +54,16 @@ function validateSubredditName(subreddit: string): void {
     throw new SubredditDataError(
       "invalid_subreddit",
       "Subreddit name must be 3-21 characters and use only letters, numbers, or underscore.",
+    );
+  }
+}
+
+function validateUsername(username: string): void {
+  const valid = /^[A-Za-z0-9_-]{3,20}$/.test(username);
+  if (!valid) {
+    throw new UserDataError(
+      "invalid_username",
+      "Username must be 3-20 characters and use only letters, numbers, underscore, or hyphen.",
     );
   }
 }
@@ -231,4 +259,98 @@ export async function getEngagementTrendsData(
   }
 
   return snapshots ?? [];
+}
+
+type UserOverviewListingResponse = {
+  data?: {
+    after?: string | null;
+    children?: Array<{
+      kind?: string;
+      data?: {
+        name?: unknown;
+        subreddit?: unknown;
+        score?: unknown;
+        created_utc?: unknown;
+      };
+    }>;
+  };
+};
+
+const USER_ACTIVITY_LIMIT = 100;
+const USER_ACTIVITY_PAGE_LIMIT = 2;
+
+export async function fetchUserActivities(
+  username: string,
+): Promise<UserActivity[]> {
+  const normalizedUsername = normalizeUsername(username);
+  validateUsername(normalizedUsername);
+
+  let after: string | null | undefined;
+  const activities: UserActivity[] = [];
+
+  for (let page = 0; page < USER_ACTIVITY_PAGE_LIMIT; page += 1) {
+    const params = new URLSearchParams({
+      limit: String(USER_ACTIVITY_LIMIT),
+      raw_json: "1",
+    });
+
+    if (after) {
+      params.set("after", after);
+    }
+
+    const url = `${REDDIT_BASE_URL}/user/${encodeURIComponent(normalizedUsername)}/overview.json?${params.toString()}`;
+    const response = await fetch(url, {
+      headers: {
+        "User-Agent": "reddit-analytics-mvp/1.0",
+      },
+      next: { revalidate: 0 },
+    });
+
+    if (response.status === 404) {
+      throw new UserDataError(
+        "not_found",
+        `u/${normalizedUsername} was not found.`,
+      );
+    }
+
+    if (!response.ok) {
+      throw new UserDataError(
+        "reddit_failure",
+        `Reddit API request failed with status ${response.status}.`,
+      );
+    }
+
+    const payload = (await response.json()) as UserOverviewListingResponse;
+    const children = payload?.data?.children ?? [];
+
+    const mapped = children
+      .map((child) => {
+        const raw = child?.data;
+        const kind = child?.kind === "t1" ? "comment" : "post";
+
+        const createdUtc = Number(raw?.created_utc ?? 0);
+        const createdAt = new Date(createdUtc * 1000);
+
+        return {
+          id: String(raw?.name ?? "").trim(),
+          username: normalizedUsername,
+          subreddit: String(raw?.subreddit ?? "").trim(),
+          kind,
+          score: Number(raw?.score ?? 0),
+          created_at: Number.isNaN(createdAt.getTime())
+            ? ""
+            : createdAt.toISOString(),
+        } as UserActivity;
+      })
+      .filter((item) => item.id && item.subreddit && item.created_at);
+
+    activities.push(...mapped);
+    after = payload?.data?.after;
+
+    if (!after || children.length === 0) {
+      break;
+    }
+  }
+
+  return activities;
 }

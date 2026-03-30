@@ -56,3 +56,29 @@ export type EngagementTrend = {
   latestScore: number;
   latestComments: number;
 };
+
+export type UserActivity = {
+  id: string;
+  username: string;
+  subreddit: string;
+  kind: "post" | "comment";
+  score: number;
+  created_at: string;
+};
+
+export type KarmaTrendPoint = {
+  label: string;
+  karma: number;
+  bucketStart: string;
+};
+
+export type ActivityPatternPoint = {
+  label: string;
+  count: number;
+};
+
+export type FavoriteSubreddit = {
+  name: string;
+  activityCount: number;
+  totalScore: number;
+};
