@@ -55,9 +55,9 @@ export default function PostsTable({ posts }: Readonly<PostsTableProps>) {
 
   return (
     <section className="space-y-3">
-      <div className="flex flex-col gap-3 rounded-2xl border border-[#e4e6eb] bg-[#f8f9fa] p-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="motion-enter flex flex-col gap-3 rounded-2xl border border-[#d9e0e8] bg-[#f7f9fb] p-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-lg font-semibold text-[#1a1a1b]">
+          <h2 className="font-display text-lg font-semibold text-[#1a1a1b]">
             Posts Analytics Table
           </h2>
           <p className="text-xs text-[#6b6f74]">
@@ -71,7 +71,7 @@ export default function PostsTable({ posts }: Readonly<PostsTableProps>) {
             <select
               value={sortBy}
               onChange={(event) => setSortBy(event.target.value as SortKey)}
-              className="h-9 rounded-lg border border-[#ccc] bg-white px-2 text-sm text-[#1a1a1b]"
+              className="soft-ring h-9 rounded-lg border border-[#c5cfd9] bg-white px-2 text-sm text-[#1a1a1b]"
             >
               <option value="score">Upvotes</option>
               <option value="num_comments">Comments</option>
@@ -86,7 +86,7 @@ export default function PostsTable({ posts }: Readonly<PostsTableProps>) {
               onChange={(event) =>
                 setSortOrder(event.target.value as SortOrder)
               }
-              className="h-9 rounded-lg border border-[#ccc] bg-white px-2 text-sm text-[#1a1a1b]"
+              className="soft-ring h-9 rounded-lg border border-[#c5cfd9] bg-white px-2 text-sm text-[#1a1a1b]"
             >
               <option value="desc">Descending</option>
               <option value="asc">Ascending</option>
@@ -100,7 +100,7 @@ export default function PostsTable({ posts }: Readonly<PostsTableProps>) {
               min={0}
               value={minScoreInput}
               onChange={(event) => setMinScoreInput(event.target.value)}
-              className="h-9 rounded-lg border border-[#ccc] bg-white px-2 text-sm text-[#1a1a1b]"
+              className="soft-ring h-9 rounded-lg border border-[#c5cfd9] bg-white px-2 text-sm text-[#1a1a1b]"
             />
           </label>
 
@@ -111,13 +111,13 @@ export default function PostsTable({ posts }: Readonly<PostsTableProps>) {
               min={0}
               value={minCommentsInput}
               onChange={(event) => setMinCommentsInput(event.target.value)}
-              className="h-9 rounded-lg border border-[#ccc] bg-white px-2 text-sm text-[#1a1a1b]"
+              className="soft-ring h-9 rounded-lg border border-[#c5cfd9] bg-white px-2 text-sm text-[#1a1a1b]"
             />
           </label>
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-[#ccc] bg-white shadow-[0_4px_14px_rgba(26,26,27,0.06)]">
+      <div className="panel motion-enter overflow-x-auto rounded-2xl" style={{ animationDelay: "70ms" }}>
         <table className="min-w-full divide-y divide-[#e4e6eb] text-sm">
           <thead className="bg-[#f8f9fa] text-left text-xs uppercase tracking-[0.12em] text-[#6b6f74]">
             <tr>

@@ -23,17 +23,18 @@ export default function StatsCards({
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold text-[#1a1a1b]">Basic Stats</h2>
+        <h2 className="font-display text-lg font-semibold text-[#1a1a1b]">Basic Stats</h2>
         <span className="rounded-full border border-[#b7dcf7] bg-[#eef7ff] px-3 py-1 text-xs font-semibold text-[#0079d3]">
           Source: {source === "cache" ? "Supabase cache" : "Reddit API"}
         </span>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
-        {cards.map((card) => (
+        {cards.map((card, index) => (
           <article
             key={card.label}
-            className="rounded-2xl border border-[#ccc] bg-white p-4 shadow-[0_4px_14px_rgba(26,26,27,0.06)]"
+            className="panel motion-enter rounded-2xl p-4"
+            style={{ animationDelay: `${index * 70}ms` }}
           >
             <p className="text-xs uppercase tracking-[0.18em] text-[#6b6f74]">
               {card.label}

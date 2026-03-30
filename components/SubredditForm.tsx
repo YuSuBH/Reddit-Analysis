@@ -64,11 +64,11 @@ export default function SubredditForm({
           placeholder="reactjs"
           value={subreddit}
           onChange={(event) => setSubreddit(event.target.value)}
-          className="h-11 flex-1 rounded-xl border border-[#ccc] bg-white px-4 text-[#1a1a1b] outline-none transition focus:border-[#0079d3] focus:ring-2 focus:ring-[#cfe9ff]"
+          className="soft-ring h-11 flex-1 rounded-xl border border-[#c5cfd9] bg-white px-4 text-[#1a1a1b]"
         />
         <button
           type="submit"
-          className="h-11 rounded-xl bg-[#0079d3] px-5 text-sm font-semibold text-white transition hover:bg-[#0063ad]"
+          className="btn-primary h-11 rounded-xl px-5 text-sm font-semibold"
         >
           Analyze
         </button>

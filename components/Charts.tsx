@@ -18,8 +18,8 @@ type ChartsProps = {
 export default function Charts({ points }: Readonly<ChartsProps>) {
   return (
     <section className="space-y-3">
-      <h2 className="text-lg font-semibold text-[#1a1a1b]">Post Trend</h2>
-      <div className="h-70 rounded-2xl border border-[#ccc] bg-white p-3 shadow-[0_4px_14px_rgba(26,26,27,0.06)]">
+      <h2 className="font-display text-lg font-semibold text-[#1a1a1b]">Post Trend</h2>
+      <div className="panel motion-enter h-70 rounded-2xl p-3">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart
             data={points}

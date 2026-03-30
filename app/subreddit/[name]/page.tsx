@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import Charts from "@/components/Charts";
+import CompareQuickAction from "@/components/CompareQuickAction";
 import EngagementTrends from "@/components/EngagementTrends";
 import PostsTable from "@/components/PostsTable";
 import StatsCards from "@/components/StatsCards";
@@ -105,19 +106,20 @@ export default async function SubredditPage({
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
-      <div className="space-y-3 rounded-2xl border border-[#ccc] bg-white p-5 shadow-[0_6px_18px_rgba(26,26,27,0.08)] sm:p-6">
+      <div className="surface-card motion-enter space-y-3 rounded-2xl p-5 sm:p-6">
         <Link
           href="/"
           className="text-sm font-medium text-[#0079d3] underline underline-offset-4"
         >
           Back to search
         </Link>
-        <h1 className="text-3xl font-extrabold tracking-tight text-[#1a1a1b]">
+        <h1 className="font-display text-3xl font-extrabold tracking-tight text-[#1a1a1b]">
           r/{result.subreddit}
         </h1>
         <p className="text-sm text-[#4f5255]">
           Top 25 hot posts with a 10-minute Supabase cache window.
         </p>
+        <CompareQuickAction currentSubreddit={result.subreddit} />
         {result.warning ? (
           <p className="rounded-lg border border-[#ffd8a8] bg-[#fff8eb] px-3 py-2 text-xs text-[#9f5f00]">
             {result.warning}

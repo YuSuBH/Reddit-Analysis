@@ -92,6 +92,14 @@ When visiting `/subreddit/[name]`:
 2. If found, return cached rows.
 3. If not found, fetch from Reddit, upsert into Supabase, and return fresh rows.
 
+## Compare Mode
+
+Use the compare route to view two subreddits side-by-side:
+
+- `/compare/reactjs/nextjs`
+
+The page renders basic stats and trend charts for both subreddits in parallel.
+
 ## Notes
 
 - No background workers.
