@@ -1,0 +1,169 @@
+import {
+  getSupabaseConfigError,
+  getSupabaseServerClient,
+} from "@/lib/supabaseClient";
+import type { PostRow, RedditPost, SubredditDataResult } from "@/types";
+
+const REDDIT_BASE_URL = "https://www.reddit.com";
+const MAX_POSTS = 25;
+const CACHE_TTL_MINUTES = 10;
+
+export class SubredditDataError extends Error {
+  code: "invalid_subreddit" | "not_found" | "reddit_failure";
+
+  constructor(
+    code: "invalid_subreddit" | "not_found" | "reddit_failure",
+    message: string,
+  ) {
+    super(message);
+    this.name = "SubredditDataError";
+    this.code = code;
+  }
+}
+
+function normalizeSubredditName(value: string): string {
+  return value.trim().replace(/^r\//i, "").toLowerCase();
+}
+
+function validateSubredditName(subreddit: string): void {
+  const valid = /^[A-Za-z0-9_]{3,21}$/.test(subreddit);
+  if (!valid) {
+    throw new SubredditDataError(
+      "invalid_subreddit",
+      "Subreddit name must be 3-21 characters and use only letters, numbers, or underscore.",
+    );
+  }
+}
+
+export async function fetchSubredditPosts(
+  subreddit: string,
+): Promise<RedditPost[]> {
+  const normalizedSubreddit = normalizeSubredditName(subreddit);
+  validateSubredditName(normalizedSubreddit);
+
+  const url = `${REDDIT_BASE_URL}/r/${normalizedSubreddit}/hot.json?limit=${MAX_POSTS}&raw_json=1`;
+  const response = await fetch(url, {
+    headers: {
+      "User-Agent": "reddit-analytics-mvp/1.0",
+    },
+    next: { revalidate: 0 },
+  });
+
+  if (response.status === 404) {
+    throw new SubredditDataError(
+      "not_found",
+      `r/${normalizedSubreddit} was not found.`,
+    );
+  }
+
+  if (!response.ok) {
+    throw new SubredditDataError(
+      "reddit_failure",
+      `Reddit API request failed with status ${response.status}.`,
+    );
+  }
+
+  const data = (await response.json()) as {
+    data?: { children?: Array<{ data?: Record<string, unknown> }> };
+  };
+
+  const children = data?.data?.children ?? [];
+
+  return children
+    .map((child) => {
+      const post = child?.data ?? {};
+
+      return {
+        id: String(post.id ?? "").trim(),
+        title: String(post.title ?? "Untitled").trim(),
+        score: Number(post.score ?? 0),
+        num_comments: Number(post.num_comments ?? 0),
+        created_utc: Number(post.created_utc ?? 0),
+        author: String(post.author ?? "[deleted]"),
+      };
+    })
+    .filter((post) => post.id.length > 0)
+    .slice(0, MAX_POSTS);
+}
+
+function toPostRows(
+  subreddit: string,
+  posts: RedditPost[],
+  fetchedAtIso: string,
+): PostRow[] {
+  return posts.map((post) => ({
+    id: post.id,
+    subreddit,
+    title: post.title,
+    score: post.score,
+    num_comments: post.num_comments,
+    created_at: new Date(post.created_utc * 1000).toISOString(),
+    fetched_at: fetchedAtIso,
+  }));
+}
+
+export async function getSubredditData(
+  subreddit: string,
+): Promise<SubredditDataResult> {
+  const normalizedSubreddit = normalizeSubredditName(subreddit);
+  validateSubredditName(normalizedSubreddit);
+
+  const supabase = getSupabaseServerClient();
+  const configError = getSupabaseConfigError();
+
+  const cacheThresholdIso = new Date(
+    Date.now() - CACHE_TTL_MINUTES * 60 * 1000,
+  ).toISOString();
+
+  let warning: string | undefined = configError ?? undefined;
+
+  if (supabase) {
+    const { data: cachedRows, error: cacheError } = await supabase
+      .from("posts")
+      .select("id,subreddit,title,score,num_comments,created_at,fetched_at")
+      .eq("subreddit", normalizedSubreddit)
+      .gte("fetched_at", cacheThresholdIso)
+      .order("created_at", { ascending: false })
+      .limit(MAX_POSTS);
+
+    if (cacheError) {
+      warning = `Supabase cache read failed: ${cacheError.message}`;
+    }
+
+    if (!cacheError && cachedRows && cachedRows.length > 0) {
+      return {
+        subreddit: normalizedSubreddit,
+        posts: cachedRows,
+        source: "cache",
+        warning,
+      };
+    }
+  }
+
+  const freshPosts = await fetchSubredditPosts(normalizedSubreddit);
+  const fetchedAtIso = new Date().toISOString();
+  const mappedFreshPosts = toPostRows(
+    normalizedSubreddit,
+    freshPosts,
+    fetchedAtIso,
+  );
+
+  if (supabase && mappedFreshPosts.length > 0) {
+    const { error: upsertError } = await supabase
+      .from("posts")
+      .upsert(mappedFreshPosts, { onConflict: "id" });
+
+    if (upsertError) {
+      warning = warning
+        ? `${warning} | Supabase upsert failed: ${upsertError.message}`
+        : `Supabase upsert failed: ${upsertError.message}`;
+    }
+  }
+
+  return {
+    subreddit: normalizedSubreddit,
+    posts: mappedFreshPosts,
+    source: "reddit",
+    warning,
+  };
+}

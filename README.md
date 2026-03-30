@@ -1,36 +1,100 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Reddit Analytics MVP
 
-## Getting Started
+Next.js App Router project that fetches live subreddit data on demand, caches it in Supabase for 10 minutes, and renders simple analytics.
 
-First, run the development server:
+## Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Next.js (App Router + TypeScript)
+- Tailwind CSS
+- Supabase (`@supabase/supabase-js`)
+- Recharts
+- TanStack Query (installed for future client-query expansion)
+
+## Features
+
+- Search any subreddit from the home page.
+- Fetch top 25 hot posts from Reddit public JSON endpoint.
+- Cache posts in Supabase with 10 minute TTL logic.
+- Compute and display:
+  - total posts
+  - average upvotes
+  - average comments
+  - top 5 posts by score
+  - trend line grouped by hour/day
+- Handle invalid subreddit names, missing subreddit, API failures, and empty results.
+
+## Project Structure
+
+```txt
+app/
+	page.tsx
+	subreddit/[name]/page.tsx
+	subreddit/[name]/loading.tsx
+components/
+	SubredditForm.tsx
+	StatsCards.tsx
+	PostsTable.tsx
+	Charts.tsx
+lib/
+	supabaseClient.ts
+	reddit.ts
+	analytics.ts
+types/
+	index.ts
+supabase/
+	posts.sql
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Environment Variables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Copy `.env.example` to `.env.local` and fill values:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```env
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+```
 
-## Learn More
+## Supabase Setup
 
-To learn more about Next.js, take a look at the following resources:
+Run SQL in `supabase/posts.sql`:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```sql
+create table if not exists public.posts (
+	id text primary key,
+	subreddit text not null,
+	title text not null,
+	score integer not null,
+	num_comments integer not null,
+	created_at timestamp not null,
+	fetched_at timestamp not null
+);
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+create index if not exists posts_subreddit_fetched_at_idx
+	on public.posts (subreddit, fetched_at desc);
+```
 
-## Deploy on Vercel
+For MVP, ensure your Supabase table permissions allow select and upsert from this app.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Run Locally
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:3000.
+
+## Cache Logic
+
+When visiting `/subreddit/[name]`:
+
+1. Read posts from Supabase where subreddit matches and fetched_at is within 10 minutes.
+2. If found, return cached rows.
+3. If not found, fetch from Reddit, upsert into Supabase, and return fresh rows.
+
+## Notes
+
+- No background workers.
+- No Redis.
+- Fetch capped at 25 posts.
+- Upsert uses primary key `id` to avoid duplicates.
