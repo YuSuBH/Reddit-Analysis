@@ -23,8 +23,8 @@ export default function StatsCards({
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold text-zinc-900">Basic Stats</h2>
-        <span className="rounded-full border border-zinc-300 bg-zinc-50 px-3 py-1 text-xs font-medium text-zinc-600">
+        <h2 className="text-lg font-semibold text-[#1a1a1b]">Basic Stats</h2>
+        <span className="rounded-full border border-[#b7dcf7] bg-[#eef7ff] px-3 py-1 text-xs font-semibold text-[#0079d3]">
           Source: {source === "cache" ? "Supabase cache" : "Reddit API"}
         </span>
       </div>
@@ -33,12 +33,12 @@ export default function StatsCards({
         {cards.map((card) => (
           <article
             key={card.label}
-            className="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm"
+            className="rounded-2xl border border-[#ccc] bg-white p-4 shadow-[0_4px_14px_rgba(26,26,27,0.06)]"
           >
-            <p className="text-xs uppercase tracking-[0.18em] text-zinc-500">
+            <p className="text-xs uppercase tracking-[0.18em] text-[#6b6f74]">
               {card.label}
             </p>
-            <p className="mt-2 text-2xl font-semibold text-zinc-900">
+            <p className="mt-2 text-2xl font-bold text-[#1a1a1b]">
               {card.value}
             </p>
           </article>

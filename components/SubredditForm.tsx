@@ -52,7 +52,7 @@ export default function SubredditForm({
     <form onSubmit={handleSubmit} className="space-y-3">
       <label
         htmlFor="subreddit"
-        className="block text-sm font-medium text-zinc-800"
+        className="block text-sm font-semibold text-[#1a1a1b]"
       >
         Subreddit name
       </label>
@@ -64,16 +64,16 @@ export default function SubredditForm({
           placeholder="reactjs"
           value={subreddit}
           onChange={(event) => setSubreddit(event.target.value)}
-          className="h-11 flex-1 rounded-xl border border-zinc-300 px-4 text-zinc-900 outline-none transition focus:border-zinc-700 focus:ring-2 focus:ring-zinc-200"
+          className="h-11 flex-1 rounded-xl border border-[#ccc] bg-white px-4 text-[#1a1a1b] outline-none transition focus:border-[#0079d3] focus:ring-2 focus:ring-[#cfe9ff]"
         />
         <button
           type="submit"
-          className="h-11 rounded-xl bg-zinc-900 px-5 text-sm font-semibold text-white transition hover:bg-zinc-700"
+          className="h-11 rounded-xl bg-[#0079d3] px-5 text-sm font-semibold text-white transition hover:bg-[#0063ad]"
         >
           Analyze
         </button>
       </div>
-      {error ? <p className="text-sm text-red-600">{error}</p> : null}
+      {error ? <p className="text-sm text-[#b42318]">{error}</p> : null}
     </form>
   );
 }

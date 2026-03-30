@@ -18,8 +18,8 @@ type ChartsProps = {
 export default function Charts({ points }: Readonly<ChartsProps>) {
   return (
     <section className="space-y-3">
-      <h2 className="text-lg font-semibold text-zinc-900">Post Trend</h2>
-      <div className="h-70 rounded-xl border border-zinc-200 bg-white p-3 shadow-sm">
+      <h2 className="text-lg font-semibold text-[#1a1a1b]">Post Trend</h2>
+      <div className="h-70 rounded-2xl border border-[#ccc] bg-white p-3 shadow-[0_4px_14px_rgba(26,26,27,0.06)]">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart
             data={points}
@@ -27,28 +27,32 @@ export default function Charts({ points }: Readonly<ChartsProps>) {
           >
             <XAxis
               dataKey="label"
-              stroke="#52525b"
+              stroke="#6b6f74"
               fontSize={12}
               tickLine={false}
               axisLine={false}
             />
             <YAxis
               allowDecimals={false}
-              stroke="#52525b"
+              stroke="#6b6f74"
               fontSize={12}
               tickLine={false}
               axisLine={false}
             />
             <Tooltip
-              contentStyle={{ borderRadius: 10, borderColor: "#d4d4d8" }}
-              labelStyle={{ color: "#09090b", fontWeight: 600 }}
+              contentStyle={{
+                borderRadius: 12,
+                borderColor: "#ccc",
+                backgroundColor: "#fff",
+              }}
+              labelStyle={{ color: "#1a1a1b", fontWeight: 700 }}
             />
             <Line
               type="monotone"
               dataKey="count"
-              stroke="#18181b"
-              strokeWidth={2}
-              dot={{ r: 3 }}
+              stroke="#ff4500"
+              strokeWidth={3}
+              dot={{ r: 3, fill: "#ff4500" }}
             />
           </LineChart>
         </ResponsiveContainer>

@@ -45,15 +45,15 @@ export default async function SubredditPage({
       <div className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6">
         <Link
           href="/"
-          className="text-sm text-zinc-600 underline underline-offset-4"
+          className="text-sm font-medium text-[#0079d3] underline underline-offset-4"
         >
           Back to search
         </Link>
-        <div className="mt-8 rounded-xl border border-red-200 bg-red-50 p-6">
-          <h1 className="text-2xl font-semibold text-zinc-900">
+        <div className="mt-8 rounded-2xl border border-[#ffb79f] bg-[#fff4ef] p-6 shadow-[0_6px_18px_rgba(26,26,27,0.08)]">
+          <h1 className="text-2xl font-semibold text-[#1a1a1b]">
             Could not load subreddit analytics
           </h1>
-          <p className="mt-2 text-sm text-red-700">
+          <p className="mt-2 text-sm text-[#b42318]">
             {errorMessage ?? "Something went wrong."}
           </p>
         </div>
@@ -66,15 +66,15 @@ export default async function SubredditPage({
       <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
         <Link
           href="/"
-          className="text-sm text-zinc-600 underline underline-offset-4"
+          className="text-sm font-medium text-[#0079d3] underline underline-offset-4"
         >
           Back to search
         </Link>
-        <div className="mt-8 rounded-xl border border-zinc-200 bg-white p-6">
-          <h1 className="text-2xl font-semibold text-zinc-900">
+        <div className="mt-8 rounded-2xl border border-[#ccc] bg-white p-6 shadow-[0_6px_18px_rgba(26,26,27,0.08)]">
+          <h1 className="text-2xl font-semibold text-[#1a1a1b]">
             r/{result.subreddit}
           </h1>
-          <p className="mt-2 text-zinc-600">
+          <p className="mt-2 text-[#4f5255]">
             No posts were returned for this subreddit.
           </p>
         </div>
@@ -88,21 +88,21 @@ export default async function SubredditPage({
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
-      <div className="space-y-2">
+      <div className="space-y-3 rounded-2xl border border-[#ccc] bg-white p-5 shadow-[0_6px_18px_rgba(26,26,27,0.08)] sm:p-6">
         <Link
           href="/"
-          className="text-sm text-zinc-600 underline underline-offset-4"
+          className="text-sm font-medium text-[#0079d3] underline underline-offset-4"
         >
           Back to search
         </Link>
-        <h1 className="text-3xl font-bold tracking-tight text-zinc-900">
+        <h1 className="text-3xl font-extrabold tracking-tight text-[#1a1a1b]">
           r/{result.subreddit}
         </h1>
-        <p className="text-sm text-zinc-600">
+        <p className="text-sm text-[#4f5255]">
           Top 25 hot posts with a 10-minute Supabase cache window.
         </p>
         {result.warning ? (
-          <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+          <p className="rounded-lg border border-[#ffd8a8] bg-[#fff8eb] px-3 py-2 text-xs text-[#9f5f00]">
             {result.warning}
           </p>
         ) : null}
